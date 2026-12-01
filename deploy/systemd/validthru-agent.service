@@ -1,0 +1,36 @@
+[Unit]
+Description=Validthru certificate agent
+Documentation=https://github.com/AaronDennis07/Validthru
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# The agent only reads files. Run it as a dedicated user that has been
+# granted read access (e.g. via group membership or ACLs) to your
+# certificate directories. Use root only if that is not possible.
+User=validthru-agent
+Group=validthru-agent
+EnvironmentFile=-/etc/validthru/agent.env
+ExecStart=/usr/local/bin/validthru-agent -config /etc/validthru/agent.yaml
+Restart=always
+RestartSec=10s
+
+# Hardening: read-only view of the filesystem, no privileges.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

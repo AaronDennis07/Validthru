@@ -1,0 +1,8 @@
+bin/
+dist/
+data/
+*.db*
+.git/
+.github/
+coverage.out
+agent.yaml

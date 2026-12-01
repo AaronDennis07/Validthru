@@ -1,0 +1,36 @@
+[Unit]
+Description=Validthru certificate monitoring server
+Documentation=https://github.com/AaronDennis07/Validthru
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=validthru
+Group=validthru
+EnvironmentFile=-/etc/validthru/validthru.env
+ExecStart=/usr/local/bin/validthru -data-dir /var/lib/validthru
+Restart=on-failure
+RestartSec=5s
+StateDirectory=validthru
+StateDirectoryMode=0750
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/validthru
+
+[Install]
+WantedBy=multi-user.target

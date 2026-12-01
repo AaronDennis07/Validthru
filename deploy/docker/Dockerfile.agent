@@ -1,0 +1,6 @@
+# Used by GoReleaser with a prebuilt binary.
+FROM gcr.io/distroless/static-debian12
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/validthru-agent /usr/local/bin/validthru-agent
+ENTRYPOINT ["/usr/local/bin/validthru-agent"]
+CMD ["-config", "/etc/validthru/agent.yaml"]

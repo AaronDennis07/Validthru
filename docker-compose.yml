@@ -1,0 +1,44 @@
+# Quick start: docker compose up -d, then open http://localhost:8080
+#
+# For production, put Validthru behind a TLS-terminating reverse proxy and
+# set VALIDTHRU_BASE_URL to its public https:// URL.
+services:
+  validthru:
+    image: ghcr.io/aarondennis07/validthru:latest
+    build:
+      context: .
+      target: server
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      VALIDTHRU_BASE_URL: "http://localhost:8080"
+      # Creates the first admin on start-up; otherwise the dashboard asks.
+      # VALIDTHRU_ADMIN_PASSWORD: "change-me-please"
+      VALIDTHRU_LOG_FORMAT: json
+    volumes:
+      - validthru-data:/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/validthru", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+
+  # Example agent reporting certificates from this Docker host. Create
+  # ./agent.yaml from deploy/agent.example.yaml (use server_url
+  # http://validthru:8080 and paths under /host/etc/ssl), then:
+  #   docker compose --profile agent up -d
+  validthru-agent:
+    profiles: ["agent"]
+    image: ghcr.io/aarondennis07/validthru-agent:latest
+    build:
+      context: .
+      target: agent
+    restart: unless-stopped
+    volumes:
+      - ./agent.yaml:/etc/validthru/agent.yaml:ro
+      - /etc/ssl:/host/etc/ssl:ro
+    depends_on:
+      - validthru
+
+volumes:
+  validthru-data:

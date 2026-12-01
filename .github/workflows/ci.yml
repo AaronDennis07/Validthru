@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -s -l . | tee /dev/stderr)"
+      - name: go vet
+        run: go vet ./...
+      - name: staticcheck
+        uses: dominikh/staticcheck-action@v1
+        with:
+          install-go: false
+      - name: Test (race)
+        run: go test -race -coverprofile=coverage.out ./...
+      - name: Check dashboard JavaScript syntax
+        run: node --check web/assets/app.js
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go build -o /dev/null ./cmd/validthru
+          go build -o /dev/null ./cmd/validthru-agent
+
+  cross-compile:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [linux/arm64, linux/arm, darwin/arm64, windows/amd64, freebsd/amd64]
+    env:
+      TARGET: ${{ matrix.target }}
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        shell: bash
+        run: GOOS="${TARGET%/*}" GOARCH="${TARGET#*/}" go build -o /dev/null ./cmd/...
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build server image
+        run: docker build --target server -t validthru:ci .
+      - name: Build agent image
+        run: docker build --target agent -t validthru-agent:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name vt -p 8080:8080 validthru:ci
+          for i in $(seq 1 20); do curl -fsS http://localhost:8080/readyz && break; sleep 1; done
+          curl -fsS http://localhost:8080/readyz
+          docker logs vt

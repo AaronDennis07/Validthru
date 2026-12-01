@@ -1,0 +1,61 @@
+# Validthru agent configuration.
+#
+# The agent discovers certificates on this host and on networks the server
+# cannot reach, then reports them to the Validthru server over HTTPS.
+# Validate with:  validthru-agent -config agent.yaml -check
+# Preview with:   validthru-agent -config agent.yaml -dry-run
+
+# URL of the Validthru server.
+server_url: https://validthru.example.com
+
+# Agent token from the dashboard (Agents → Add agent). Prefer token_file or
+# the VALIDTHRU_AGENT_TOKEN environment variable over inlining it here.
+# token: vta_...
+token_file: /etc/validthru/agent.token
+
+# How often to collect and report. Each report is a complete snapshot:
+# certificates that disappear from disk disappear from the dashboard.
+interval: 1h
+
+# Labels attached to every certificate (server-side agent labels win).
+labels:
+  env: production
+
+# TLS settings for the connection to the Validthru server itself.
+server_tls:
+  # ca_file: /etc/validthru/server-ca.pem   # if the server uses a private CA
+  insecure_skip_verify: false
+
+# Trust used to verify the chains of certificates this agent discovers.
+trust:
+  system_roots: true
+  ca_files:
+    # - /etc/pki/internal-root-ca.pem
+
+# Certificate files. Entries may be files, directories (scanned for *.pem,
+# *.crt, *.cer, *.cert, *.der) or globs. Files without certificates (such as
+# private keys) are skipped silently; private keys are never read into the
+# report.
+paths:
+  - /etc/nginx/ssl
+  - path: /etc/letsencrypt/live
+    recursive: true
+    include: ["fullchain.pem"]
+  - path: /opt/app/certs/*.crt
+    verify: true            # verify chains of file certificates (default false)
+    labels:
+      app: billing
+  # Report every certificate in a bundle rather than just the first:
+  # - path: /etc/pki/ca-trust/source/anchors/corp-bundle.pem
+  #   all_certs: true
+
+# Internal TLS endpoints reachable from this host.
+endpoints:
+  - address: 10.0.0.12:8443
+    server_name: api.internal.example.lan
+  - address: ldap.internal.example.lan:636
+  - address: mail.internal.example.lan
+    protocol: smtp          # tls (default), smtp, imap, pop3 or ftp (STARTTLS)
+
+# Per-connection timeout for endpoint scans.
+scan_timeout: 10s

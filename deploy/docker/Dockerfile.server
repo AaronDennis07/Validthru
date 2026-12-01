@@ -1,0 +1,12 @@
+# Used by GoReleaser with a prebuilt binary. For source builds use the
+# Dockerfile at the repository root.
+FROM gcr.io/distroless/static-debian12:nonroot
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/validthru /usr/local/bin/validthru
+ENV VALIDTHRU_DATA_DIR=/data \
+    VALIDTHRU_LISTEN=:8080
+WORKDIR /data
+VOLUME ["/data"]
+EXPOSE 8080
+USER nonroot:nonroot
+ENTRYPOINT ["/usr/local/bin/validthru"]

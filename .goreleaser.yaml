@@ -1,0 +1,76 @@
+version: 2
+
+project_name: validthru
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - id: validthru
+    main: ./cmd/validthru
+    binary: validthru
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w
+      - -X github.com/AaronDennis07/Validthru/internal/version.Version={{.Version}}
+      - -X github.com/AaronDennis07/Validthru/internal/version.Commit={{.ShortCommit}}
+      - -X github.com/AaronDennis07/Validthru/internal/version.Date={{.Date}}
+    goos: [linux, darwin, windows, freebsd]
+    goarch: [amd64, arm64]
+
+  - id: validthru-agent
+    main: ./cmd/validthru-agent
+    binary: validthru-agent
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w
+      - -X github.com/AaronDennis07/Validthru/internal/version.Version={{.Version}}
+      - -X github.com/AaronDennis07/Validthru/internal/version.Commit={{.ShortCommit}}
+      - -X github.com/AaronDennis07/Validthru/internal/version.Date={{.Date}}
+    goos: [linux, darwin, windows, freebsd]
+    goarch: [amd64, arm64, arm]
+    goarm: ["7"]
+
+archives:
+  - id: validthru
+    ids: [validthru]
+    name_template: "validthru_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [LICENSE, README.md, deploy/systemd/validthru.service]
+  - id: validthru-agent
+    ids: [validthru-agent]
+    name_template: "validthru-agent_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [LICENSE, README.md, deploy/agent.example.yaml, deploy/systemd/validthru-agent.service]
+
+checksum:
+  name_template: checksums.txt
+
+dockers_v2:
+  - id: server
+    ids: [validthru]
+    dockerfile: deploy/docker/Dockerfile.server
+    images: ["ghcr.io/aarondennis07/validthru"]
+    tags: ["{{ .Version }}", "latest"]
+    platforms: [linux/amd64, linux/arm64]
+  - id: agent
+    ids: [validthru-agent]
+    dockerfile: deploy/docker/Dockerfile.agent
+    images: ["ghcr.io/aarondennis07/validthru-agent"]
+    tags: ["{{ .Version }}", "latest"]
+    platforms: [linux/amd64, linux/arm64]
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^test:", "^chore:"]
