@@ -70,7 +70,6 @@ dockers_v2:
     tags: ["{{ .Version }}", "latest"]
     platforms: [linux/amd64, linux/arm64]
 
+# Release notes come from CHANGELOG.md (see .github/workflows/release.yml).
 changelog:
-  sort: asc
-  filters:
-    exclude: ["^docs:", "^test:", "^chore:"]
+  disable: true
