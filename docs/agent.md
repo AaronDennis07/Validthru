@@ -13,12 +13,12 @@ tar xzf validthru-agent_*_linux_amd64.tar.gz
 sudo install -m 0755 validthru-agent /usr/local/bin/
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin validthru-agent
 sudo mkdir -p /etc/validthru
-sudo cp agent.example.yaml /etc/validthru/agent.yaml       # then edit
+sudo cp deploy/agent.example.yaml /etc/validthru/agent.yaml   # then edit
 echo 'vta_...' | sudo tee /etc/validthru/agent.token >/dev/null
 sudo chown -R root:validthru-agent /etc/validthru
 sudo chmod 0750 /etc/validthru && sudo chmod 0640 /etc/validthru/*
 sudo -u validthru-agent validthru-agent -check              # validate the config
-sudo cp validthru-agent.service /etc/systemd/system/
+sudo cp deploy/systemd/validthru-agent.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now validthru-agent
 ```
