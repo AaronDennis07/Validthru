@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added
 
 - Validthru server: dashboard, REST API, SQLite storage with migrations.
@@ -20,3 +22,6 @@ All notable changes are documented here. The format follows
   Discord and Google Chat formats.
 - Health/readiness probes, API tokens, multi-user login,
   offline password reset, Docker images and hardened systemd units.
+
+[Unreleased]: https://github.com/AaronDennis07/Validthru/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/AaronDennis07/Validthru/releases/tag/v0.1.0
